@@ -2,7 +2,7 @@ name: npm-weekly-check
 
 # 依存の古さと脆弱性を週に 1 回調べて、報告することがあれば Issue にまとめる。
 # schedule は既定のブランチ (develop) の内容で動く。
-# package-lock.json のあるディレクトリ (infra/) を調べる
+# package-lock.json のあるディレクトリ (infra/ と docs-site/) を、それぞれ調べる
 on:
   schedule:
     # 毎週土曜日 3:17 JST (金曜日 18:17 UTC)
