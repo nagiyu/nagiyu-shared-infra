@@ -5,7 +5,7 @@ sources:
   - infra/lib/stack-plan.ts
   - infra/lib/account-scope.ts
   - infra/bin/shared.ts
-sources_hash: e0515cd1f5f821db34b152bac4e83d4697738e586d9f9c5d68cc9fe21542381b
+sources_hash: 33756e22d995dc8391c857eda0698cf2d191d68b76f0c65ede5dea1a85e0b309
 ---
 
 # Claude の AWS アクセス

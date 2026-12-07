@@ -5,7 +5,7 @@ sources:
   - infra/lib/route53-records-stack.ts
   - infra/lib/stack-plan.ts
   - infra/bin/shared.ts
-sources_hash: f530bd56b3908f7a8c4ce4b2408faa8982e888e8b3d5989f0927ef2f7c492c9b
+sources_hash: 47c54e8ea55c22144318a48734167b7e30e3c4f097145bc9d01473164ef617db
 ---
 
 # ドメインと証明書
