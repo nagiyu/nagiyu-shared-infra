@@ -72,9 +72,12 @@ export function getReportsBucketName(accountScope: AccountScope): string {
  * - Web 系（Function URL 経由で画面から呼ばれる）や、画面からの操作で呼ばれるハンドラ
  *   （quick-clip の clip-regenerate / zip-generator 等）は、手動で実行する場面がないため含めない。
  * - 外部送信（Web Push 等）を伴う関数（livetalk-batch-notify 等）は含めない。
- * - dev-sync（prod テーブルを読んで dev テーブルへ書く）は、dev に過去データを埋め直す場面があるため含める。
- *   読める prod テーブルはマニフェストの複製元に限られ、いずれも Claude の prod 閲覧ロールで元から読めるため、
- *   実行を許しても閲覧できる範囲は広がらない。書き込みもマニフェストの `-dev` テーブルに限られる。
+ * - dev-sync（prod テーブルを読んで dev テーブルへ書く）は、dev に過去データを埋め直す場面や、
+ *   同期を入れたあとに dev で写ることを確かめる場面があるため含める。nagiyu-platform の `nagiyu-dev-sync-dev` と、
+ *   各サービスのリポジトリが持つ同期（stock-tracker / niconico-mylist-assistant）がある。
+ *   読める prod テーブルは、それぞれの複製元に限られ、いずれも Claude の prod 閲覧ロールで元から読めるため、
+ *   実行を許しても閲覧できる範囲は広がらない。各サービスの同期は、そのサービスの prod 側の読み取りロールを通って読む。
+ *   書き込みも、それぞれの `-dev` テーブルに限られる。
  *   コードの差し替えは引き続き許さない（任意のコードを載せると prod テーブルを直接読めてしまうため）。
  * - OpenAI 等の有料 API を使う関数でも、改修の対象になるシステムの中核のバッチ
  *   （livetalk-batch-acquire / consolidate）は検証のために含める。
@@ -88,6 +91,8 @@ export const CLAUDE_INVOKABLE_FUNCTION_NAMES_DEV = [
   'nagiyu-livetalk-batch-acquire-dev',
   'nagiyu-livetalk-batch-consolidate-dev',
   'nagiyu-dev-sync-dev',
+  'nagiyu-stock-tracker-dev-sync-dev',
+  'nagiyu-niconico-mylist-assistant-dev-sync-dev',
 ] as const;
 
 /**
