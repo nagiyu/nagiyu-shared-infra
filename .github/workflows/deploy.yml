@@ -1,7 +1,7 @@
 name: deploy
 
 # 土台を AWS の dev か prod へデプロイする。
-# develop と integration/** への push は dev へデプロイする。
+# develop と integration/** への push は dev へ、master への push は prod へデプロイする。
 # 手で起動するときは、環境と、差分を見るだけ (diff) かデプロイまで行う (deploy) かを選ぶ。
 # どちらでも、先に cdk diff で何が変わるかをログに残す
 on:
@@ -9,6 +9,7 @@ on:
     branches:
       - develop
       - integration/**
+      - master
     # デプロイする資材は infra/ にしか無いので、対象を挙げる (docs のサイトなど、ほかのものが増えても走らない)。
     # このファイル自体の変更でも走らせる。直したワークフローが動くことを、その場で確かめるため
     paths:
