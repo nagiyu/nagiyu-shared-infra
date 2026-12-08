@@ -8,8 +8,9 @@ nagiyu の全サービスが乗る AWS の土台 (VPC、Route53 のゾーン、�
 
 | 場所 | 中身 |
 |---|---|
-| `infra/` | AWS CDK のアプリ。npm のプロジェクトはここだけで、ルートに `package.json` は無い |
+| `infra/` | AWS CDK のアプリ。ルートに `package.json` は無い |
 | `docs/` | 土台の仕様 |
+| `docs-site/` | `docs/` を GitHub Pages に公開する VitePress のサイト。`infra/` とは別の npm プロジェクト |
 
 ## 開発
 
@@ -24,7 +25,21 @@ npm run test:coverage  # カバレッジが 80% を下回ると失敗する
 npm run build
 ```
 
-PR では `.github/workflows/check.yml` が `infra/` の検査を、`.github/workflows/docs-sources.yml` が `docs/` の検査を流す。
+`docs-site/` も同じく、その中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`、サイトのビルドの `npm run build`)。
+
+PR では `.github/workflows/check.yml` が `infra/` と `docs-site/` の検査を、`.github/workflows/docs-sources.yml` が `docs/` の検査を流す。
+
+## docs のサイト
+
+`docs/` の文書は、`develop` と `integration/**` に入ると、`.github/workflows/docs-pages-deploy.yml` が `https://nagiyu.github.io/nagiyu-shared-infra/` に公開する。手元で見るときは、`docs-site/` で依存を入れて開く。
+
+```sh
+cd docs-site
+npm ci
+npm run dev
+```
+
+文書は `docs/layout.json` の配置のどれかに置く。当たらない場所に置くと、PR の検査とサイトのビルドが落ちる。検査と公開の仕組みと、GitHub Pages の設定は `docs/specs/ci/docs.md` にある。
 
 ## ブランチとリリース
 

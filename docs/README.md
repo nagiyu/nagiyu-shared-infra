@@ -10,6 +10,6 @@ sources: []
 
 | 章 | 読むとき |
 |---|---|
-| 仕様 | 土台に何がどこにあり、どう動くかを知りたいとき。デプロイ先・リソース・データ・用語に分かれる |
+| 仕様 | 土台に何がどこにあり、どう動くかを知りたいとき。デプロイ先・リソース・データ・用語・CI に分かれる |
 
 仕様の各ページの先頭には、その文書の出典になったコードのファイルを載せている。文書の書き方は、nagiyu-platform の [docs の書き方](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/docs.md) に従う。
