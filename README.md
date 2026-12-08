@@ -1,37 +1,47 @@
-<!-- nagiyu-template から作ったリポジトリの README の雛形。リポジトリ名と説明を書き換えて使う -->
+# nagiyu-shared-infra
 
-# リポジトリ名
-
-<!-- このリポジトリが何かを書く -->
+nagiyu の全サービスが乗る AWS の土台 (VPC、Route53 のゾーン、証明書、デプロイと閲覧用の IAM、GitHub の OIDC のプロバイダ、共有の ECS クラスター、エラーイベントのテーブル、E2E レポートの置き場) を持つ。土台の仕様は [`docs/`](./docs/) にある。
 
 運用ルール・skill・agent・docs の正本は [nagiyu-platform](https://github.com/nagiyu/nagiyu-platform) にある。
 
-## 作った直後にやること
+## 構成
 
-<!-- やり終えたら、この節は消す -->
+| 場所 | 中身 |
+|---|---|
+| `infra/` | AWS CDK のアプリ。ルートに `package.json` は無い |
+| `docs/` | 土台の仕様 |
+| `docs-site/` | `docs/` を GitHub Pages に公開する VitePress のサイト。`infra/` とは別の npm プロジェクト |
 
-### テンプレートから作るとき
+## 開発
 
-- 「Include all branches」はオフのままにする。オンにすると、ブランチどうしの履歴がつながらず、`develop` から `master` への PR を作れなくなる
-- 作ったら、`develop` から `master` を切る
+`infra/` の中で `npm ci` してから、各 script を使う。
 
-### GitHub の設定
+```sh
+cd infra
+npm ci
+npm run lint
+npm run format:check
+npm run test:coverage  # カバレッジが 80% を下回ると失敗する
+npm run build
+```
 
-- Settings → General
-  - Default branch を `develop` にする
-  - Pull Requests → Automatically delete head branches を ON にする
-- Settings → Rules → Rulesets で、ブランチの保護を設定する
+`docs-site/` も同じく、その中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`、サイトのビルドの `npm run build`)。
 
-### ファイル
+PR では `.github/workflows/check.yml` が `infra/` と `docs-site/` の検査を、`.github/workflows/docs-sources.yml` が `docs/` の検査を流す。
 
-- `README.md` の、リポジトリ名と説明を書き換える
-- `CLAUDE.md` の「このリポジトリ固有のこと」を埋める
-- `CODEOWNERS` を見直す
-- 必要に応じて、`.github/pull_request_template.md` にそのリポジトリ向けの項目を足す
+## docs のサイト
+
+`docs/` の文書は、`develop` と `integration/**` に入ると、`.github/workflows/docs-pages-deploy.yml` が `https://nagiyu.github.io/nagiyu-shared-infra/` に公開する。手元で見るときは、`docs-site/` で依存を入れて開く。
+
+```sh
+cd docs-site
+npm ci
+npm run dev
+```
+
+文書は `docs/layout.json` の配置のどれかに置く。当たらない場所に置くと、PR の検査とサイトのビルドが落ちる。検査と公開の仕組みと、GitHub Pages の設定は `docs/specs/ci/docs.md` にある。
 
 ## ブランチとリリース
-
-> nagiyu-template 自体は版を持たず、`develop` だけを持つ (`master` は無い)。テンプレートから作ったリポジトリでは、この注記を消す
 
 - 既定のブランチは `develop`。作業ブランチから `develop` へ PR で入れる
 - リリースがあるリポジトリは、`develop` から `release/vX.Y.Z` を切って版を上げ、`master` へ PR を出す。`master` に入ったら、版が変わったものをリリースする

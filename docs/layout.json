@@ -1,0 +1,18 @@
+{
+  "patterns": [
+    "README.md",
+    "specs/deploy.md",
+    "specs/term/<name>.md",
+    "specs/resource/<name>.md",
+    "specs/data/<name>.md",
+    "specs/ci/<name>.md"
+  ],
+  "labels": {
+    "specs": "仕様",
+    "deploy.md": "デプロイ先",
+    "term": "用語",
+    "resource": "リソース",
+    "data": "データ",
+    "ci": "CI"
+  }
+}
