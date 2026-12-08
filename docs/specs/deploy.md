@@ -8,7 +8,7 @@ sources:
   - infra/lib/reports-hosting-stack.ts
   - infra/lib/github-actions-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: 6f0404b05682783841eec096a7ccdf5ebfbba2568ec7def5c02dd2bda672802f
+sources_hash: 1295fb31ecb460eeeafc48ddec79df572ec3dd7faa030d517425aceafdcbb5f3
 ---
 
 # shared のデプロイ先
@@ -94,8 +94,8 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | 手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
-| デプロイ先の環境 | 選んだ環境 |
+| トリガー | develop・`integration/**` への push (`infra/` の、テストと文書を除くファイルと、このワークフローが変わったとき)。手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
+| デプロイ先の環境 | 手動実行は選んだ環境。push は dev |
 | AWS の認証 | デプロイ先の環境と同じ名前の GitHub Environment の変数 `AWS_ROLE_ARN` のロール |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
 

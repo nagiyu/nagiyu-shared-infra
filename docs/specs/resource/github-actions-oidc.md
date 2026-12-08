@@ -72,16 +72,16 @@ fork からの PR では、GitHub が `id-token: write` を付与しないので
 
 ### ロールがまだ無いときに、手元から shared をデプロイする
 
-新しいアカウントや、このスタックを作る前は、ワークフローが引き受けるロールがない。最初の 1 回は、人が手元から shared をデプロイする。nagiyu-platform のワークフロー (`shared-deploy.yml`) と同じ呼び方で、認証だけが SSO になる。
+新しいアカウントや、このスタックを作る前は、ワークフローが引き受けるロールがない。最初の 1 回は、人が手元から shared をデプロイする。このリポジトリのワークフロー (`.github/workflows/deploy.yml`) と同じ呼び方で、認証だけが SSO になる。
 
 1. [ローカルで AWS に入る](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/aws-accounts.md)の手順で、対象のアカウントの `AdministratorAccess` のプロファイルに SSO でログインする。
 2. 環境変数 `DOMAIN_NAME` に、ゾーンの親のドメイン (`nagiyu.com`) を入れる。ワークフローはリポジトリのシークレット `DOMAIN_NAME` を同じ名前の環境変数で渡している。dev アカウントでは、コードが `dev.` を付けてゾーン名にする。
-3. nagiyu-platform のルートで、アカウントを CDK のブートストラップの対象にし、全スタックをデプロイする。`env` は、prod アカウントには `prod`、dev アカウントには `dev` を渡す (dev アカウントに `prod` を渡すと合成が失敗する)。
+3. このリポジトリの `infra/` で `npm ci` を流してから、アカウントを CDK のブートストラップの対象にし、全スタックをデプロイする。`env` は、prod アカウントには `prod`、dev アカウントには `dev` を渡す (dev アカウントに `prod` を渡すと合成が失敗する)。
 
     ```bash
     export DOMAIN_NAME=nagiyu.com
-    npm run bootstrap --workspace=@nagiyu/infra-shared -- aws://<アカウント ID>/us-east-1 --profile <プロファイル名>
-    npm run deploy --workspace=@nagiyu/infra-shared -- --all \
+    npm run bootstrap -- aws://<アカウント ID>/us-east-1 --profile <プロファイル名>
+    npm run deploy -- --all \
         --context env=<prod または dev> --require-approval never --profile <プロファイル名>
     ```
 
