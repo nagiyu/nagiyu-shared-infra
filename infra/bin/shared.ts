@@ -16,6 +16,7 @@ import { DevSyncSourceReaderStack } from '../lib/iam/dev-sync-source-reader-stac
 import { ErrorEventsTableStack } from '../lib/error-events-table-stack';
 import { ReportsHostingStack } from '../lib/reports-hosting-stack';
 import { EcsSharedClusterStack } from '../lib/ecs-cluster-stack';
+import { GitHubActionsStack, GITHUB_REPOSITORY } from '../lib/github-actions-stack';
 import { resolveAccountScope } from '../lib/account-scope';
 import {
   assertScopeAllowsEnv,
@@ -212,5 +213,16 @@ if (accountScope === 'dev') {
   reportsHostingStack.addDependency(acmStack);
   reportsHostingStack.addDependency(route53Stack);
 }
+
+// このリポジトリの GitHub Actions 用のロール。ほかのスタックとは独立していて、最初の 1 回は画面から作る
+new GitHubActionsStack(
+  app,
+  `NagiyuSharedInfraGitHubActions${env.charAt(0).toUpperCase() + env.slice(1)}`,
+  {
+    environment: env as 'dev' | 'prod',
+    env: stackEnv,
+    description: `nagiyu-shared-infra GitHub Actions Roles Stack - ${env} (IAM roles for ${GITHUB_REPOSITORY.name})`,
+  }
+);
 
 app.synth();

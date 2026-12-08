@@ -6,7 +6,7 @@ sources:
   - infra/lib/iam/iam-integration-policy-stack.ts
   - infra/lib/iam/iam-github-actions-oidc-stack.ts
   - infra/bin/shared.ts
-sources_hash: ca55c10d057b7ef8cb4ec48dc4280c72abb8d6357c28c0f34575404083d7d2da
+sources_hash: 58d87cd413ae79385fd20616b5a4303dc22286f0f8a30889fa292e60f73ecef7
 ---
 
 # デプロイの権限

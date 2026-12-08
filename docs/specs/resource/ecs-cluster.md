@@ -2,7 +2,7 @@
 sources:
   - infra/lib/ecs-cluster-stack.ts
   - infra/bin/shared.ts
-sources_hash: 8e14f3d1722d5e6afbdea0785928f977b12d22773dd913efc894c6a6d6b5c4d3
+sources_hash: d528f470fee19fc6ec35dd964eaf0224975b71e3e9e9822dd16ef425cb8cb687
 ---
 
 # 共有 ECS クラスター

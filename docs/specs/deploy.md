@@ -6,7 +6,9 @@ sources:
   - infra/lib/route53-records-stack.ts
   - infra/lib/route53-stack.ts
   - infra/lib/reports-hosting-stack.ts
-sources_hash: a88a7ae3769be570bf50e6b8897290f1f2fb8cd5697d261221699d2a8fba33c8
+  - infra/lib/github-actions-stack.ts
+  - .github/workflows/deploy.yml
+sources_hash: 6f0404b05682783841eec096a7ccdf5ebfbba2568ec7def5c02dd2bda672802f
 ---
 
 # shared のデプロイ先
@@ -71,30 +73,43 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 | 10 | `NagiyuSharedEcsCluster{Env}` | 両方 | 共有 ECS クラスター | ECS クラスター |
 | 11 | `NagiyuErrorEventsTable{Env}` | 両方 | エラーイベントのテーブル | DynamoDB テーブル。全サービスが書き、Admin が読む |
 | 12 | `NagiyuE2eReportsHosting` | 両方 | E2E レポートの置き場 | S3 バケット、CloudFront、`reports` の ALIAS。ホスト名は `reports.<ゾーン名>` |
+| 13 | `NagiyuSharedInfraGitHubActions{Env}` | 両方 | このリポジトリの GitHub Actions が AWS に入るためのロール | IAM ロール (dev のアカウントは `nagiyu-shared-infra-github-actions-dev` と `-pr`、prod のアカウントは `-prod`) |
+
+### GitHub Actions のロール
+
+`NagiyuSharedInfraGitHubActions{Env}` のロールは、同じ名前の GitHub Environment (`dev` / `prod`) のジョブか、PR のジョブ (`-pr`) だけが引き受けられる。どのロールにも同じ権限が付く。`NagiyuSharedIamGitHubOidc` のロール (`nagiyu-github-actions-*`) とは別のもので、そちらは nagiyu-platform のワークフローが使う。
+
+| 権限 | 使うところ |
+|---|---|
+| CDK の bootstrap のロール (`cdk-hnb659fds-*`) の引き受け | `cdk diff` と `cdk deploy` |
+| スタック `CDKToolkit` への CloudFormation の操作と、bootstrap の資材 (ロール `cdk-hnb659fds-*`、バケット `cdk-hnb659fds-assets-*`、ECR のリポジトリ `cdk-hnb659fds-container-assets-*`、SSM のパラメータ `/cdk-bootstrap/hnb659fds/*`) への操作 | `cdk bootstrap` |
+
+ロールができるまで CI は AWS に入れないため、スタックを最初に作るときは、合成したテンプレートを人が CloudFormation の画面から上げる。
 
 ## デプロイの流れ
 
 ### shared
 
-nagiyu-platform の `.github/workflows/shared-deploy.yml` が行う。
+`.github/workflows/deploy.yml` が行う。
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (`infra/shared/**`、`package.json`、`package-lock.json`、`.node-version`、このワークフローと、使う composite action が変わったとき)。手動実行 (dev か prod を選ぶ) |
-| デプロイ先の環境 | nagiyu-platform の [dev と prod の切り替え](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/specs/deploy.md#dev-と-prod-の切り替え) の規則 |
+| トリガー | 手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
+| デプロイ先の環境 | 選んだ環境 |
+| AWS の認証 | デプロイ先の環境と同じ名前の GitHub Environment の変数 `AWS_ROLE_ARN` のロール |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
 
 ```mermaid
 flowchart TD
-    A[push または手動実行] --> B[依存のインストール + AWS の認証]
-    B --> C[環境の決定]
-    C --> D[CDK Bootstrap]
-    D --> E[CDK Synth --all]
-    E --> F[CDK Deploy --all]
-    F --> G[Summary]
+    A[diff<br/>全スタックの差分] --> B[deploy<br/>ロール → CDK Bootstrap → 全スタック]
 ```
 
-ジョブは `deploy` の 1 つで、上の順に進む。シークレット `DOMAIN_NAME` を CDK に渡す。デプロイは `--all` で、承認を求めずに全スタックを更新する。ヘルスチェックはない。
+| ジョブ | 内容 |
+|---|---|
+| `diff` | 全スタックの `cdk diff` をログに残す。手動実行で `diff` を選んだときは、ここで終わる |
+| `deploy` | ロールのスタックをデプロイし、`cdk bootstrap` を呼び、全スタックをデプロイする (`--all`、承認を求めない)。ロールに足した権限が、同じ実行の bootstrap から効くよう、ロールのスタックを先に置く |
+
+どのジョブも、シークレット `DOMAIN_NAME` を CDK に渡す。ヘルスチェックはない。
 
 ## 理由
 
@@ -102,3 +117,4 @@ flowchart TD
 - IAM のデプロイ用ポリシーを 4 つのスタックに分けるのは、管理ポリシーのサイズに上限があるため。
 - dev のゾーンを dev アカウントに置き、prod のゾーンからは NS で委任するのは、dev の DNS レコードと証明書の検証を dev アカウントの中で完結させるため。dev でサービスを足しても、prod の DNS は変わらない。
 - サービスのスタックが prod の DNS レコードを作らないのは、prod のレコードを shared の CNAME で管理しているため。dev は基底スタックが ALIAS を作る。
+- デプロイのたびに `cdk bootstrap` を呼ぶのは、アカウントの CDK の bootstrap を土台が受け持つため。CDK の版を上げて新しい bootstrap が要るようになっても、土台と各サービスのデプロイが止まらない。`cdk bootstrap` は bootstrap のロールを経由せず、呼び出し元の権限でスタック `CDKToolkit` を作り・更新するので、ロールに bootstrap の資材への操作を直接付ける。

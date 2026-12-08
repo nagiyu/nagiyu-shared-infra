@@ -3,12 +3,12 @@ sources:
   - infra/lib/iam/iam-github-actions-oidc-stack.ts
   - infra/lib/stack-plan.ts
   - infra/bin/shared.ts
-sources_hash: efe42a9b0416943334aae37d3799eb631d829ab73907cdbe3c2f8a997bcaed04
+sources_hash: dd17703035219e3760ab66c2aab1cd3cefd3d8070abc0fb61b2bcb596da3a2c3
 ---
 
 # GitHub Actions のロール
 
-GitHub Actions が AWS に入るための OIDC プロバイダーと IAM ロール。長期のアクセスキーは使わず、ワークフローの OIDC トークンでロールを引き受ける。スタックは `NagiyuSharedIamGitHubOidc` で、両アカウントに作る。
+GitHub Actions が AWS に入るための OIDC プロバイダーと IAM ロール。長期のアクセスキーは使わず、ワークフローの OIDC トークンでロールを引き受ける。スタックは `NagiyuSharedIamGitHubOidc` で、両アカウントに作る。このリポジトリのワークフローが引き受けるロールは、これとは別のスタック `NagiyuSharedInfraGitHubActions{Env}` にある ([デプロイ先](../deploy.md#github-actions-のロール))。
 
 ## リソース
 

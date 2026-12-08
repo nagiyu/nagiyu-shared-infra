@@ -1,0 +1,132 @@
+name: deploy
+
+# 土台を AWS の dev か prod へデプロイする。
+# 手で起動するときは、環境と、差分を見るだけ (diff) かデプロイまで行う (deploy) かを選ぶ。
+# どちらでも、先に cdk diff で何が変わるかをログに残す
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'デプロイ先の環境'
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+      mode:
+        description: 'diff: 差分を見るだけ / deploy: デプロイまで行う'
+        required: true
+        type: choice
+        default: diff
+        options:
+          - diff
+          - deploy
+
+permissions:
+  contents: read
+  # GitHub の OIDC で AWS のロールを引き受けるため
+  id-token: write
+
+env:
+  AWS_REGION: us-east-1
+  ENVIRONMENT: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev')) }}
+  STACK_SUFFIX: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev')) == 'prod' && 'Prod' || 'Dev' }}
+
+# 同じ環境のスタックを同時に更新しない。CDK のデプロイを途中で止めるとスタックが更新中のまま残るので、
+# 実行中の run は完走させ、待機中は最新の run だけを残す
+concurrency:
+  group: ${{ github.workflow }}-${{ (github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev')) }}
+  cancel-in-progress: false
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    # ロール nagiyu-shared-infra-github-actions-{env} は、同じ名前の Environment のジョブだけが引き受けられる。
+    # jobs.<id>.environment では env を読めないため、ここは同じ式を書き、後続のジョブはこのジョブの出力を使う
+    environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev')) }}
+
+    # 検査と同じ実行環境でビルドとデプロイを行うため、共通イメージの上で動かす
+    container:
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
+
+    # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
+    defaults:
+      run:
+        shell: bash
+        working-directory: infra
+
+    outputs:
+      environment: ${{ env.ENVIRONMENT }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # cdk diff は、スタックを指定しなければ全部のスタックを比べる
+      - name: Diff all stacks
+        env:
+          DOMAIN_NAME: ${{ secrets.DOMAIN_NAME }}
+        run: npm run diff -- --context env="$ENVIRONMENT"
+
+  deploy:
+    needs: diff
+    if: github.event_name == 'push' || inputs.mode == 'deploy'
+    runs-on: ubuntu-latest
+    environment: ${{ needs.diff.outputs.environment }}
+
+    container:
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: infra
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # ロールのスタックを先にデプロイする。bootstrap のための権限を足したとき、同じ run の bootstrap から効かせるため
+      - name: Deploy GitHub Actions roles
+        env:
+          DOMAIN_NAME: ${{ secrets.DOMAIN_NAME }}
+        run: |
+          npm run deploy -- "NagiyuSharedInfraGitHubActions${STACK_SUFFIX}" \
+            --context env="$ENVIRONMENT" \
+            --require-approval never
+
+      # アカウントの CDK の bootstrap は土台が受け持つ。CDK の版を上げて新しい bootstrap が要るようになっても、
+      # 土台と各サービスのデプロイが止まらないよう、デプロイのたびに最新にする (変わらなければ何もしない)
+      - name: CDK Bootstrap
+        env:
+          DOMAIN_NAME: ${{ secrets.DOMAIN_NAME }}
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          npm run bootstrap -- "aws://${ACCOUNT_ID}/${AWS_REGION}"
+
+      - name: Deploy all stacks
+        env:
+          DOMAIN_NAME: ${{ secrets.DOMAIN_NAME }}
+        run: |
+          npm run deploy -- --all \
+            --context env="$ENVIRONMENT" \
+            --require-approval never
+
+      - name: Summary
+        run: |
+          {
+            echo "## Deployment Summary"
+            echo ""
+            echo "- **Environment**: ${ENVIRONMENT}"
+            echo "- **Region**: ${AWS_REGION}"
+          } >> "$GITHUB_STEP_SUMMARY"
