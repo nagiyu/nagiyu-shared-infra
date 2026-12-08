@@ -19,7 +19,7 @@ export function assertScopeAllowsEnv(accountScope: AccountScope, env: Environmen
 }
 
 /**
- * prod アカウントにだけ置くスタック（Route53Records / DevSyncSourceReader）・資材
+ * prod アカウントにだけ置くスタック（Route53Records）・資材
  * （IamClaudeAccessStack 内のキー保持ユーザー `nagiyu-claude-key`）を作るかどうか。
  * ACM / ReportsHosting は dev/prod 双方に作成するため対象外
  * （バケット名・ドメイン名はアカウントスコープごとに `getReportsBucketName` /
@@ -73,8 +73,8 @@ export function getReportsBucketName(accountScope: AccountScope): string {
  *   （quick-clip の clip-regenerate / zip-generator 等）は、手動で実行する場面がないため含めない。
  * - 外部送信（Web Push 等）を伴う関数（livetalk-batch-notify 等）は含めない。
  * - dev-sync（prod テーブルを読んで dev テーブルへ書く）は、dev に過去データを埋め直す場面や、
- *   同期を入れたあとに dev で写ることを確かめる場面があるため含める。nagiyu-platform の `nagiyu-dev-sync-dev` と、
- *   各サービスのリポジトリが持つ同期（stock-tracker / niconico-mylist-assistant）がある。
+ *   同期を入れたあとに dev で写ることを確かめる場面があるため含める。同期は各サービスのリポジトリが持つ
+ *   （stock-tracker / niconico-mylist-assistant）。
  *   読める prod テーブルは、それぞれの複製元に限られ、いずれも Claude の prod 閲覧ロールで元から読めるため、
  *   実行を許しても閲覧できる範囲は広がらない。各サービスの同期は、そのサービスの prod 側の読み取りロールを通って読む。
  *   書き込みも、それぞれの `-dev` テーブルに限られる。
@@ -90,7 +90,6 @@ export const CLAUDE_INVOKABLE_FUNCTION_NAMES_DEV = [
   'nagiyu-livetalk-batch-learn-user-activity-dev',
   'nagiyu-livetalk-batch-acquire-dev',
   'nagiyu-livetalk-batch-consolidate-dev',
-  'nagiyu-dev-sync-dev',
   'nagiyu-stock-tracker-dev-sync-dev',
   'nagiyu-niconico-mylist-assistant-dev-sync-dev',
 ] as const;

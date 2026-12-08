@@ -51,8 +51,7 @@ export class IamClaudeAccessStack extends cdk.Stack {
     // 信頼先は prod アカウントの nagiyu-claude-key ユーザーのみ。
     // IAM は存在しないユーザーを Principal に直接書くと作成時にエラーになり、
     // dev アカウントのこのロールは prod アカウントの nagiyu-claude-key ユーザーより
-    // 先にデプロイされうるため、アカウントプリンシパル + aws:PrincipalArn 条件にする
-    // （`DevSyncSourceReaderStack` と同じ考え方）。
+    // 先にデプロイされうるため、アカウントプリンシパル + aws:PrincipalArn 条件にする。
     // 将来 Claude 側が OIDC プロバイダへ信頼先を差し替える場合も、この信頼ポリシー
     // だけの変更で済む（参考: anthropics/claude-code#81502）。
     this.role = new iam.Role(this, 'ClaudeRole', {
@@ -69,7 +68,7 @@ export class IamClaudeAccessStack extends cdk.Stack {
     // 基準は「実行は可、何が実行されるかの変更は不可」。
     // lambda:InvokeFunction のみを、列挙した関数（+ バージョン/エイリアス修飾付き ARN）に
     // 限定して許可し、UpdateFunctionCode / UpdateFunctionConfiguration・iam:*・
-    // PassRole・sts:AssumeRole は一切付与しない（dev-sync Lambda のロール経由で
+    // PassRole・sts:AssumeRole は一切付与しない（各サービスの dev-sync Lambda のロール経由で
     // prod テーブルへ届く経路があるため）。対象関数の選定基準は
     // `stack-plan.ts` の `CLAUDE_INVOKABLE_FUNCTION_NAMES_DEV` を参照。
     if (props.invokableFunctionNames.length > 0) {

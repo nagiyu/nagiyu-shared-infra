@@ -3,7 +3,7 @@ sources:
   - infra/lib/iam/iam-github-actions-oidc-stack.ts
   - infra/lib/stack-plan.ts
   - infra/bin/shared.ts
-sources_hash: 0faaec4e28387d09a447cc205bc2bcd75725e31f2fee9e4f7430fbace2bdd6f5
+sources_hash: dfa26f721646cbf878f51884716f2b00997a9b6c155beb0abb340c707b943d99
 ---
 
 # GitHub Actions のロール
