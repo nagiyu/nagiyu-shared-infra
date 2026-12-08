@@ -8,7 +8,7 @@ sources:
   - infra/lib/reports-hosting-stack.ts
   - infra/lib/github-actions-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: 958376bce1c1239637f283177d74ff08ef505552c72a3a0439f988c364c8b08a
+sources_hash: ce4a5c7f02dd9a8612136159055303b7c97a275c9036073eb98556a27df349aa
 ---
 
 # shared のデプロイ先
