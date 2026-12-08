@@ -72,7 +72,6 @@ DynamoDB の読み取りが KMS で暗号化されたテーブルに通るよう
 | `nagiyu-livetalk-batch-learn-user-activity-dev` |
 | `nagiyu-livetalk-batch-acquire-dev` |
 | `nagiyu-livetalk-batch-consolidate-dev` |
-| `nagiyu-dev-sync-dev` |
 | `nagiyu-stock-tracker-dev-sync-dev` |
 | `nagiyu-niconico-mylist-assistant-dev-sync-dev` |
 
@@ -89,7 +88,7 @@ DynamoDB の読み取りが KMS で暗号化されたテーブルに通るよう
 
 - 手で実行する場面があるスケジュール起動のバッチに絞る。Web 系の関数や、画面の操作から呼ばれるハンドラは含めない。
 - 外部への送信 (Web Push など) を伴う関数は含めない。
-- prod のテーブルを dev へ写す同期 (`nagiyu-dev-sync-dev`、`nagiyu-stock-tracker-dev-sync-dev`、`nagiyu-niconico-mylist-assistant-dev-sync-dev`) は、dev に過去のデータを埋め直す場面と、同期を入れたあとに dev で写ることを確かめる場面があるので含める。読める prod のテーブルは、それぞれの複製元に限られ、いずれも prod の閲覧で元から読めるので、閲覧できる範囲は広がらない。各サービスの同期は、そのサービスの prod 側の読み取りロールを通って読む。書き込みも、それぞれの複製先の dev のテーブルに限る。
+- prod のテーブルを dev へ写す同期 (`nagiyu-stock-tracker-dev-sync-dev`、`nagiyu-niconico-mylist-assistant-dev-sync-dev`) は、dev に過去のデータを埋め直す場面と、同期を入れたあとに dev で写ることを確かめる場面があるので含める。読める prod のテーブルは、それぞれの複製元に限られ、いずれも prod の閲覧で元から読めるので、閲覧できる範囲は広がらない。各サービスの同期は、そのサービスの prod 側の読み取りロールを通って読む。書き込みも、それぞれの複製先の dev のテーブルに限る。
 - OpenAI など有料の API を使う関数でも、改修の対象の中核のバッチ (`nagiyu-livetalk-batch-acquire-dev`、`nagiyu-livetalk-batch-consolidate-dev`) は、検証のために含める。
 
 ## 呼び方と AccessDenied
