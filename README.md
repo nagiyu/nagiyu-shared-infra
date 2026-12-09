@@ -1,6 +1,6 @@
 # nagiyu-shared-infra
 
-nagiyu の全サービスが乗る AWS の土台 (VPC、Route53 のゾーン、証明書、デプロイと閲覧用の IAM、GitHub の OIDC のプロバイダ、共有の ECS クラスター、エラーイベントのテーブル、E2E レポートの置き場) を持つ。土台の仕様は [`docs/`](./docs/) にある。
+nagiyu の全サービスが乗る AWS の土台 (VPC、Route53 のゾーン、証明書、デプロイと閲覧用の IAM、GitHub の OIDC のプロバイダ、共有の ECS クラスター、エラーイベントのテーブル、E2E レポートの置き場、dev のロックの置き場) を持つ。土台の仕様は [`docs/`](./docs/) にある。
 
 運用ルール・skill・agent・docs の正本は [nagiyu-platform](https://github.com/nagiyu/nagiyu-platform) にある。
 
