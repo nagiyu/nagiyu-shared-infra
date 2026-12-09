@@ -7,13 +7,14 @@ sources:
   - infra/lib/route53-stack.ts
   - infra/lib/reports-hosting-stack.ts
   - infra/lib/github-actions-stack.ts
+  - infra/lib/dev-lock-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: ce4a5c7f02dd9a8612136159055303b7c97a275c9036073eb98556a27df349aa
+sources_hash: c0d7242486af22ffa6a95b9d86bece85331e86b3285c07a09b972b65f7c0eafe
 ---
 
 # shared のデプロイ先
 
-shared は、全サービスが使う基盤 (VPC、DNS、証明書、IAM、ECS クラスター、エラーイベントのテーブル、E2E レポートの置き場) を AWS に載せる。このほか、全サービスのデプロイ先に共通するしくみのうち、DNS レコードの作り方もここに書く。ホスト名の決め方や環境の切り替えなど、ほかの共通のしくみは nagiyu-platform の [デプロイ先](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/specs/deploy.md) にある。
+shared は、全サービスが使う基盤 (VPC、DNS、証明書、IAM、ECS クラスター、エラーイベントのテーブル、E2E レポートの置き場、dev のロックの置き場) を AWS に載せる。このほか、全サービスのデプロイ先に共通するしくみのうち、DNS レコードの作り方もここに書く。ホスト名の決め方や環境の切り替えなど、ほかの共通のしくみは nagiyu-platform の [デプロイ先](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/specs/deploy.md) にある。
 
 ## ホスト名
 
@@ -72,7 +73,8 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 | 9 | `NagiyuSharedEcsCluster{Env}` | 両方 | 共有 ECS クラスター | ECS クラスター |
 | 10 | `NagiyuErrorEventsTable{Env}` | 両方 | エラーイベントのテーブル | DynamoDB テーブル。全サービスが書き、Admin が読む |
 | 11 | `NagiyuE2eReportsHosting` | 両方 | E2E レポートの置き場 | S3 バケット、CloudFront、`reports` の ALIAS。ホスト名は `reports.<ゾーン名>` |
-| 12 | `NagiyuSharedInfraGitHubActions{Env}` | 両方 | このリポジトリの GitHub Actions が AWS に入るためのロール | IAM ロール (dev のアカウントは `nagiyu-shared-infra-github-actions-dev` と `-pr`、prod のアカウントは `-prod`) |
+| 12 | `NagiyuSharedDevLock` | dev のみ | dev のロックの置き場 | S3 バケット `nagiyu-dev-lock` と、そのポリシー ([dev のロックの置き場](./resource/dev-lock.md)) |
+| 13 | `NagiyuSharedInfraGitHubActions{Env}` | 両方 | このリポジトリの GitHub Actions が AWS に入るためのロール | IAM ロール (dev のアカウントは `nagiyu-shared-infra-github-actions-dev` と `-pr`、prod のアカウントは `-prod`) |
 
 ### GitHub Actions のロール
 

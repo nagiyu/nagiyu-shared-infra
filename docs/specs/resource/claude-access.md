@@ -5,17 +5,17 @@ sources:
   - infra/lib/stack-plan.ts
   - infra/lib/account-scope.ts
   - infra/bin/shared.ts
-sources_hash: 1c26c3ed8aa0c9676ae01f94bcd06438b6e685b511e501bd34226c5a08ae3f13
+sources_hash: 24eedeedadee1d62dfc344df361519e0894bda5cadc4de2d644c929ed9273108
 ---
 
 # Claude の AWS アクセス
 
-Claude Code on the web が、prod と dev の両アカウントを閲覧し、dev の一部の Lambda を実行するための IAM。キーを持つユーザー 1 つ (prod アカウント) から、両アカウントの同名のロール `nagiyu-claude` を引き受けて使う。デプロイの権限は一切付けない。
+Claude Code on the web が、prod と dev の両アカウントを閲覧し、dev の一部の Lambda の実行と、dev のロックの削除をするための IAM。キーを持つユーザー 1 つ (prod アカウント) から、両アカウントの同名のロール `nagiyu-claude` を引き受けて使う。デプロイの権限は一切付けない。
 
 ```mermaid
 flowchart LR
     K["nagiyu-claude-key<br/>(prod、長期キー)"] -->|AssumeRole| P["prod: nagiyu-claude<br/>閲覧"]
-    K -->|AssumeRole| D["dev: nagiyu-claude<br/>閲覧 + Lambda の実行"]
+    K -->|AssumeRole| D["dev: nagiyu-claude<br/>閲覧 + Lambda の実行 + ロックの削除"]
 ```
 
 ## リソース
@@ -26,6 +26,7 @@ flowchart LR
 | `nagiyu-claude` | IAM ロール | prod、dev | Claude が AWS を扱うときの身元 |
 | `nagiyu-claude-readonly-policy` | 管理ポリシー (`NagiyuSharedIamClaudeReadonly`) | prod、dev | 閲覧の権限。両アカウントのロールに付く |
 | `nagiyu-claude-dev-operations-policy` | 管理ポリシー (`NagiyuSharedIamClaude` の中) | dev | 指定した Lambda の実行 |
+| `nagiyu-claude-dev-lock-policy` | 管理ポリシー (`NagiyuSharedIamClaude` の中) | dev | dev のロックの削除 ([dev のロックの置き場](./dev-lock.md)) |
 
 ロールとユーザーのスタックは `NagiyuSharedIamClaude`。dev アカウントには、ユーザーは作らない。
 
@@ -35,7 +36,7 @@ flowchart LR
 |---|---|
 | `nagiyu-claude-key` | `sts:AssumeRole` を、両アカウントの `nagiyu-claude` に対してだけ |
 | `nagiyu-claude` (両アカウント) | 閲覧ポリシーの Allow から Deny を除いたもの |
-| `nagiyu-claude` (dev のみ) | 上に加えて、下の関数の `lambda:InvokeFunction` (バージョン・エイリアス付きの ARN を含む) |
+| `nagiyu-claude` (dev のみ) | 上に加えて、下の関数の `lambda:InvokeFunction` (バージョン・エイリアス付きの ARN を含む) と、ロックのバケット (`nagiyu-dev-lock`) のオブジェクトの `s3:DeleteObject` |
 
 `nagiyu-claude` を引き受けられるのは、prod アカウントのうち `nagiyu-claude-key` だけ (信頼先は prod アカウントで、`aws:PrincipalArn` の条件でユーザーに絞る)。ロールの最大セッション時間は指定しない。
 

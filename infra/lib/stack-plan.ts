@@ -65,6 +65,17 @@ export function getReportsBucketName(accountScope: AccountScope): string {
   return E2E_REPORTS_BUCKET_NAMES[accountScope];
 }
 
+/** dev 環境のロックを置く S3 バケットの名前。dev のアカウントにだけ作る */
+export const DEV_LOCK_BUCKET_NAME = 'nagiyu-dev-lock';
+
+/**
+ * アカウントスコープに応じた、dev 環境のロックを置く S3 バケットの名前を返す。
+ * prod のアカウントには置かないため undefined になる。
+ */
+export function getDevLockBucketName(accountScope: AccountScope): string | undefined {
+  return accountScope === 'dev' ? DEV_LOCK_BUCKET_NAME : undefined;
+}
+
 /**
  * Claude Code on the web が dev アカウントで実行を許可される Lambda 関数名（Issue #3861）。
  *
