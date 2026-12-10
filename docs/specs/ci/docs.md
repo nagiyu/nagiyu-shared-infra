@@ -8,7 +8,7 @@ sources:
   - docs-site/src/layout-tree.ts
   - docs-site/src/sidebar.ts
   - docs/layout.json
-sources_hash: 4acaba1ef3a8d60af732b3bfe6aeaffc72082379cb328e2533f371c15c0fe490
+sources_hash: 74a3dd7702f3b2006c58e585d83f3e452cea4b30302358708cba09ac2eb00991
 ---
 
 # docs の検査と公開
@@ -36,7 +36,7 @@ nagiyu-workflows の `docs-sources` の action で `docs/` を検査し、結果
 
 ### サイトの検査 (`check.yml` の `docs-site` ジョブ)
 
-`docs-site/` は、ルートとは別の npm プロジェクトである。共通イメージ (`base`) の上で、`docs-site/` で `npm ci` し、lint、整形、テスト、型、`npm run build` を流す。テストは、`infra` ジョブと同じく、`integration/**` 向けではカバレッジを見ずに流し、それ以外ではカバレッジのしきい値つきで流す。前のステップが落ちても後続を流し、1 回の run で全部の結果が見えるようにする。
+`docs-site/` は、ルートとは別の npm プロジェクトである。共通イメージ (`base`) の上で、`docs-site/` で `npm ci` し、lint、整形、テスト、型、`npm run build` を流す。テストは、`infra` ジョブと同じく、向き先によらずカバレッジのしきい値つきで流す。前のステップが落ちても後続を流し、1 回の run で全部の結果が見えるようにする。
 
 ビルドは、文書の書き方が VitePress で通ること (壊れたリンクや、Vue と衝突する記法がないこと) と、すべての文書がサイドバーに載ることを確かめる。
 
