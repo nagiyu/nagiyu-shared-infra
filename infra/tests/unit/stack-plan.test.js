@@ -6,6 +6,8 @@ const {
   getReportsBucketName,
   getRoute53DomainName,
   getClaudeInvokableFunctionNames,
+  getDevLockBucketName,
+  DEV_LOCK_BUCKET_NAME,
   CLAUDE_INVOKABLE_FUNCTION_NAMES_DEV,
   SHARED_STACK_PLAN_ERROR_MESSAGES,
 } = require('../../lib/stack-plan');
@@ -98,5 +100,16 @@ describe('getClaudeInvokableFunctionNames', () => {
     const names = getClaudeInvokableFunctionNames('dev');
     names.push('mutated');
     expect(getClaudeInvokableFunctionNames('dev')).toEqual(CLAUDE_INVOKABLE_FUNCTION_NAMES_DEV);
+  });
+});
+
+describe('getDevLockBucketName', () => {
+  it('dev スコープではロックのバケット名を返す', () => {
+    expect(getDevLockBucketName('dev')).toBe(DEV_LOCK_BUCKET_NAME);
+    expect(DEV_LOCK_BUCKET_NAME).toBe('nagiyu-dev-lock');
+  });
+
+  it('prod スコープでは undefined を返す (prod のアカウントには置かない)', () => {
+    expect(getDevLockBucketName('prod')).toBeUndefined();
   });
 });

@@ -21,6 +21,7 @@ describe('IamClaudeAccessStack', () => {
     const stack = new IamClaudeAccessStack(app, `TestIamClaudeAccessStack-${accountScope}`, {
       readonlyPolicy,
       invokableFunctionNames: accountScope === 'dev' ? DEV_INVOKABLE_FUNCTION_NAMES : [],
+      lockBucketName: accountScope === 'dev' ? 'nagiyu-dev-lock' : undefined,
       createKeyUser: accountScope === 'prod',
       env: { account: ACCOUNT_IDS[accountScope], region: 'us-east-1' },
       ...overrides,
@@ -149,6 +150,38 @@ describe('IamClaudeAccessStack', () => {
       });
     });
 
+    it('ロックのポリシーは、ロックのバケットのオブジェクトの削除だけを許し、ロールに付ける', () => {
+      const template = createTemplate('dev');
+      const policies = template.findResources('AWS::IAM::ManagedPolicy', {
+        Properties: { ManagedPolicyName: 'nagiyu-claude-dev-lock-policy' },
+      });
+      const [lockPolicyLogicalId] = Object.keys(policies);
+
+      expect(lockPolicyLogicalId).toBeDefined();
+      expect(policies[lockPolicyLogicalId].Properties.PolicyDocument.Statement).toEqual([
+        {
+          Sid: 'AllowDeleteDevLocks',
+          Effect: 'Allow',
+          Action: 's3:DeleteObject',
+          Resource: 'arn:aws:s3:::nagiyu-dev-lock/*',
+        },
+      ]);
+
+      template.hasResourceProperties('AWS::IAM::Role', {
+        RoleName: 'nagiyu-claude',
+        ManagedPolicyArns: Match.arrayWith([{ Ref: lockPolicyLogicalId }]),
+      });
+    });
+
+    it('ロックのバケットを指定しない場合は、ロックのポリシーを作らない', () => {
+      const template = createTemplate('dev', { lockBucketName: undefined });
+      const policies = template.findResources('AWS::IAM::ManagedPolicy', {
+        Properties: { ManagedPolicyName: 'nagiyu-claude-dev-lock-policy' },
+      });
+
+      expect(Object.keys(policies)).toHaveLength(0);
+    });
+
     it('nagiyu-claude-key ユーザーは作成しない', () => {
       const template = createTemplate('dev');
 
@@ -170,6 +203,15 @@ describe('IamClaudeAccessStack', () => {
       const template = createTemplate('prod');
       const policies = template.findResources('AWS::IAM::ManagedPolicy', {
         Properties: { ManagedPolicyName: 'nagiyu-claude-dev-operations-policy' },
+      });
+
+      expect(Object.keys(policies)).toHaveLength(0);
+    });
+
+    it('ロックのポリシーは作らない', () => {
+      const template = createTemplate('prod');
+      const policies = template.findResources('AWS::IAM::ManagedPolicy', {
+        Properties: { ManagedPolicyName: 'nagiyu-claude-dev-lock-policy' },
       });
 
       expect(Object.keys(policies)).toHaveLength(0);

@@ -17,6 +17,12 @@ export interface IamClaudeAccessStackProps extends cdk.StackProps {
    * 空配列なら追加ポリシー（`nagiyu-claude-dev-operations-policy`）自体を作らない。
    */
   invokableFunctionNames: string[];
+  /**
+   * dev 環境のロックを置く S3 バケットの名前。
+   * 指定したときだけ、そのバケットのオブジェクトの削除を許す追加ポリシー
+   * （`nagiyu-claude-dev-lock-policy`）を作る（dev アカウントのみ）。
+   */
+  lockBucketName?: string;
   /** キー保持ユーザー（`nagiyu-claude-key`）を作成するかどうか（prod アカウントのみ true） */
   createKeyUser: boolean;
 }
@@ -93,6 +99,28 @@ export class IamClaudeAccessStack extends cdk.Stack {
       });
 
       this.role.addManagedPolicy(operationsPolicy);
+    }
+
+    // dev 環境のロックの片づけ用の追加ポリシー。
+    // ロールの分担は「置くのはデプロイのワークフロー、消すのは確認を終えた側」なので、
+    // Claude には削除だけを足す。一覧と読み取りは閲覧ポリシーで足りる。書き込みは足さない。
+    // dev-operations ポリシーは Lambda の実行だけを受け持つので、別のポリシーにする。
+    if (props.lockBucketName) {
+      const lockPolicy = new iam.ManagedPolicy(this, 'ClaudeDevLockPolicy', {
+        managedPolicyName: 'nagiyu-claude-dev-lock-policy',
+        description:
+          'Claude Code on the web が dev 環境のロックを消すための権限（ロックのバケットの DeleteObject のみ）',
+        statements: [
+          new iam.PolicyStatement({
+            sid: 'AllowDeleteDevLocks',
+            effect: iam.Effect.ALLOW,
+            actions: ['s3:DeleteObject'],
+            resources: [`arn:aws:s3:::${props.lockBucketName}/*`],
+          }),
+        ],
+      });
+
+      this.role.addManagedPolicy(lockPolicy);
     }
 
     new cdk.CfnOutput(this, 'ClaudeRoleArnExport', {

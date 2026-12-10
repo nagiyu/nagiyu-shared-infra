@@ -15,11 +15,13 @@ import { IamGitHubActionsOidcStack } from '../lib/iam/iam-github-actions-oidc-st
 import { ErrorEventsTableStack } from '../lib/error-events-table-stack';
 import { ReportsHostingStack } from '../lib/reports-hosting-stack';
 import { EcsSharedClusterStack } from '../lib/ecs-cluster-stack';
+import { DevLockStack } from '../lib/dev-lock-stack';
 import { GitHubActionsStack, GITHUB_REPOSITORY } from '../lib/github-actions-stack';
 import { resolveAccountScope } from '../lib/account-scope';
 import {
   assertScopeAllowsEnv,
   getClaudeInvokableFunctionNames,
+  getDevLockBucketName,
   getGitHubActionsOidcRoleIds,
   getReportsBucketName,
   includesProdOnlyStacks,
@@ -47,6 +49,7 @@ const accountScope = resolveAccountScope(
 // prod スコープでは現行と同一の全スタック、dev スコープでは prod 専用スタックを除いた構成となる。
 assertScopeAllowsEnv(accountScope, env as 'dev' | 'prod');
 const prodOnlyStacks = includesProdOnlyStacks(accountScope);
+const devLockBucketName = getDevLockBucketName(accountScope);
 
 const stackEnv = {
   account: process.env.CDK_DEFAULT_ACCOUNT,
@@ -145,6 +148,7 @@ const claudeReadonlyPolicyStack = new IamClaudeReadonlyPolicyStack(
 new IamClaudeAccessStack(app, 'NagiyuSharedIamClaude', {
   readonlyPolicy: claudeReadonlyPolicyStack.policy,
   invokableFunctionNames: getClaudeInvokableFunctionNames(accountScope),
+  lockBucketName: devLockBucketName,
   createKeyUser: prodOnlyStacks,
   env: stackEnv,
   description: 'Shared IAM Role/User for Claude Code on the web (multi-account, #3861)',
@@ -202,6 +206,15 @@ if (accountScope === 'dev') {
   // 両スタックのデプロイ完了を待ってから作成する
   reportsHostingStack.addDependency(acmStack);
   reportsHostingStack.addDependency(route53Stack);
+}
+
+// dev 環境のロックの置き場 (dev のアカウントだけ)。全リポジトリのデプロイのワークフローが共用する
+if (devLockBucketName) {
+  new DevLockStack(app, 'NagiyuSharedDevLock', {
+    bucketName: devLockBucketName,
+    env: stackEnv,
+    description: 'Shared S3 bucket for dev environment locks',
+  });
 }
 
 // このリポジトリの GitHub Actions 用のロール。ほかのスタックとは独立していて、最初の 1 回は画面から作る
