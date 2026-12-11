@@ -1,5 +1,5 @@
 const cdk = require('aws-cdk-lib');
-const { Template, Match } = require('aws-cdk-lib/assertions');
+const { Template } = require('aws-cdk-lib/assertions');
 
 require('ts-node/register/transpile-only');
 const { Route53RecordsStack } = require('../../lib/route53-records-stack');
