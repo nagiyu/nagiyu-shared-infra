@@ -7,7 +7,7 @@
     "build": "tsc",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "lint": "eslint 'bin/**/*.ts' 'lib/**/*.ts' 'libs/**/*.ts'",
+    "lint": "eslint 'bin/**/*.ts' 'lib/**/*.ts' 'libs/**/*.ts' 'tests/**/*.js'",
     "watch": "tsc -w",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -27,7 +27,8 @@
   "devDependencies": {
     "@nagiyu/eslint-config": "^0.1.1",
     "@nagiyu/toolchain": "^0.1.0",
-    "aws-cdk": "^2.1143.0"
+    "aws-cdk": "^2.1143.0",
+    "globals": "^17.15.0"
   },
   "engines": {
     "node": ">=26.0.0",
