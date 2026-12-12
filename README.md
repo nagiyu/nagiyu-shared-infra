@@ -43,9 +43,10 @@ npm run dev
 
 ## ブランチとリリース
 
-- 既定のブランチは `develop`。作業ブランチから `develop` へ PR で入れる
-- リリースがあるリポジトリは、`develop` から `release/vX.Y.Z` を切って版を上げ、`master` へ PR を出す。`master` に入ったら、版が変わったものをリリースする
-- 考え方は nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) と同じ
+- 既定のブランチは `develop`
+- 配るもの (`infra/` の土台のスタック) を変える変更は、Issue のマイルストーンの版の `integration/vX.Y.Z` へ、作業ブランチから PR で入れる。配るものを変えない変更 (`docs/` など) は、`develop` へ PR で入れる
+- 版は `infra/package.json` の `version` に持つ。リリースでは、`integration/vX.Y.Z` の上で版を上げ、`integration/vX.Y.Z` から `develop` へ、`develop` から `master` へ PR で出す
+- 決まりは nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) と [リリースの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/release.md) にある
 
 ## ライセンス
 
