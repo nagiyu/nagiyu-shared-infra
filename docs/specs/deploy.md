@@ -63,7 +63,7 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 - `CDK_DEFAULT_ACCOUNT` が、prod のアカウントでも dev のアカウントでもない
 - `CDK_DEFAULT_ACCOUNT` から決まるスコープと、context の `accountScope` が食い違う (`prod`・`dev` 以外の値も食い違いになる。`accountScope` を渡していなければ、この確かめはしない)
 - `CDK_DEFAULT_ACCOUNT` が無く、渡した `accountScope` が `prod` でも `dev` でもない
-- dev のスコープで `env=prod` を渡す (`CDK_DEFAULT_ACCOUNT` が dev のアカウントのときも、`accountScope=dev` で合成するときも)。prod のスコープでは、どちらの `env` も渡せる
+- dev のスコープで `env=prod` を渡す (`CDK_DEFAULT_ACCOUNT` が dev のアカウントのときも、`accountScope=dev` で合成するときも)
 
 | 順 | スタック | 範囲 | 役割 | 含むリソース |
 |---|---|---|---|---|

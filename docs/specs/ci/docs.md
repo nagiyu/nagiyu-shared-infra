@@ -64,7 +64,7 @@ VitePress で、`docs/` をそのままページの元 (`srcDir`) にする。
 | 項目 | 内容 |
 |---|---|
 | サイトの設定値 | `docs-site/src/constants.ts` の `SITE_CONFIG` (title、description、lang、base) |
-| サイドバー | `docs/layout.json` の `patterns` に当たる文書を、`docs/` の直下の章 (仕様) ごとの木にする。並びは `patterns` の順で、同じ形に当たるものは名前順。表示名は、`patterns` に固定の名前で書かれたディレクトリとファイルでは、`labels` でその名前に対応づけた表示名を使う。`labels` に無いものと、`<name>` に当たる文書では、文書は最初の `# ` の見出し (それも無ければ、拡張子を除いたファイル名)、ディレクトリはその名前にする。ホームの `docs/README.md` は、表示名を「はじめに」として、先頭に置く |
+| サイドバー | `docs/layout.json` の `patterns` に当たる文書を、`docs/` の直下の章 (仕様) ごとの木にする。並びは `patterns` の順で、同じ形に当たるものは名前順。表示名は、`patterns` に固定の名前で書かれたディレクトリとファイルでは、`labels` でその名前に対応づけた表示名を使う。`labels` に無いものと、`<name>` に当たる文書では、文書は最初の `# ` の見出し (それも無ければ、拡張子を除いたファイル名)、ディレクトリはその名前にする。ホームの `docs/README.md` だけは、これによらず、「はじめに」として先頭に置く |
 | 載らない文書 | `patterns` に当たらない文書と、2 か所に載る文書があれば、ビルドを止める |
 | 出典の欄 | 各ページの先頭に、frontmatter の `sources` を、`docs-site/src/constants.ts` の `REPOSITORY_BLOB_URL` (`develop` のファイル) へのリンクとして並べる。縦に長くならないよう、リンクは折り畳みの中に入れる。`sources` が空のページには、欄を出さない |
 | 本文 | HTML として解釈せず、`{{ }}` も文字として出す。文書は GitHub 上の Markdown として書かれているためである。mermaid の図を描く |
