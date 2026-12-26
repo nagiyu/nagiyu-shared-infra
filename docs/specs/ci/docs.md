@@ -24,7 +24,7 @@ sources_hash: 48677a28611b04088207bea60fa047b427e1aa2044aca4f76361d860f11af9c6
 | `.github/workflows/docs-pages-deploy.yml` | `push` | `develop` と `integration/**` への push。変更が `docs/**`、`docs-site/**`、このワークフローのいずれかにある |
 | `.github/workflows/docs-pages-deploy.yml` | `workflow_dispatch` | 手動 |
 
-検査の 2 本は、同じ PR の古いコミットの run を打ち切る。公開は打ち切らない。
+検査の 2 本は、同じ PR の古いコミットの run を打ち切る。公開は、進行中の run を打ち切らない。
 
 ## 処理
 
@@ -36,7 +36,7 @@ nagiyu-workflows の `docs-sources` の action で `docs/` を検査し、結果
 
 ### サイトの検査 (`check.yml` の `docs-site` ジョブ)
 
-`docs-site/` は、`infra/` とは別の npm プロジェクトである。共通イメージ (`base`) の上で、`docs-site/` で `npm ci` し、lint、整形、テスト、型、`npm run build` を流す。テストは、`infra` ジョブと同じく、向き先によらずカバレッジのしきい値つきで流す。前のステップが落ちても後続を流し、1 回の run で全部の結果が見えるようにする (`npm ci` が落ちたときは、lint だけを流さない)。
+`docs-site/` は、`infra/` とは別の npm プロジェクトである。共通イメージ (`base`) の上で、`docs-site/` で `npm ci` し、lint、整形、テスト、型、`npm run build` を流す。テストは、`infra` ジョブと同じく、向き先によらずカバレッジのしきい値つきで流す。前のステップが落ちても後続を流し、1 回の run で全部の結果が見えるようにする (`npm ci` が落ちたときは、lint は飛ばし、整形から後を流す)。
 
 ビルドは、文書の書き方が VitePress で通ること (壊れたリンクや、Vue と衝突する記法がないこと) と、すべての文書がサイドバーに載ることを確かめる。
 
@@ -58,9 +58,9 @@ VitePress で、`docs/` をそのままページの元 (`srcDir`) にする。
 | 項目 | 内容 |
 |---|---|
 | サイトの設定値 | `docs-site/src/constants.ts` の `SITE_CONFIG` (title、description、lang、base) |
-| サイドバー | `docs/layout.json` の `patterns` に当たる文書を、`docs/` の直下の章 (仕様) ごとの木にする。並びは `patterns` の順で、同じ形に当たるものは名前順。表示名は、`patterns` に固定の名前で書かれたディレクトリとファイルでは、`labels` にある名前を使う。`labels` に無いものと、`<name>` に当たる文書では、文書は最初の見出し (見出しも無ければ、拡張子を除いたファイル名)、ディレクトリはその名前にする。先頭に、ホームの `docs/README.md` を「はじめに」として置く |
+| サイドバー | `docs/layout.json` の `patterns` に当たる文書を、`docs/` の直下の章 (仕様) ごとの木にする。並びは `patterns` の順で、同じ形に当たるものは名前順。表示名は、`patterns` に固定の名前で書かれたディレクトリとファイルでは、`labels` でその名前に対応づけた表示名を使う。`labels` に無いものと、`<name>` に当たる文書では、文書は最初の `# ` の見出し (それも無ければ、拡張子を除いたファイル名)、ディレクトリはその名前にする。ホームの `docs/README.md` だけは、これによらず、「はじめに」として先頭に置く |
 | 載らない文書 | `patterns` に当たらない文書と、2 か所に載る文書があれば、ビルドを止める |
-| 出典の欄 | 各ページの先頭に、frontmatter の `sources` を、`docs-site/src/constants.ts` の `REPOSITORY_BLOB_URL` (`develop` のファイル) へのリンクとして、折り畳みの中に並べる (パスの数が多く、縦に長くなるため)。`sources` が空のページには、欄を出さない |
+| 出典の欄 | 各ページの先頭に、frontmatter の `sources` を、`docs-site/src/constants.ts` の `REPOSITORY_BLOB_URL` (`develop` のファイル) へのリンクとして並べる。縦に長くならないよう、リンクは折り畳みの中に入れる。`sources` が空のページには、欄を出さない |
 | 本文 | HTML として解釈せず、`{{ }}` も文字として出す。文書は GitHub 上の Markdown として書かれているためである。mermaid の図を描く |
 | 検索 | ローカルの全文検索。日本語を単語で引けるよう、語の切り方を `docs-site/src/tokenize.ts` で持つ |
 | URL | 拡張子を付けない。各ディレクトリの `README.md` は、そのディレクトリの URL で開く |
