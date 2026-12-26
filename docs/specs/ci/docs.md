@@ -36,7 +36,7 @@ nagiyu-workflows の `docs-sources` の action で `docs/` を検査し、結果
 
 ### サイトの検査 (`check.yml` の `docs-site` ジョブ)
 
-`docs-site/` は、ルートとは別の npm プロジェクトである。共通イメージ (`base`) の上で、`docs-site/` で `npm ci` し、lint、整形、テスト、型、`npm run build` を流す。テストは、`infra` ジョブと同じく、向き先によらずカバレッジのしきい値つきで流す。前のステップが落ちても後続を流し、1 回の run で全部の結果が見えるようにする。
+`docs-site/` は、`infra/` とは別の npm プロジェクトである。共通イメージ (`base`) の上で、`docs-site/` で `npm ci` し、lint、整形、テスト、型、`npm run build` を流す。テストは、`infra` ジョブと同じく、向き先によらずカバレッジのしきい値つきで流す。前のステップが落ちても後続を流し、1 回の run で全部の結果が見えるようにする。
 
 ビルドは、文書の書き方が VitePress で通ること (壊れたリンクや、Vue と衝突する記法がないこと) と、すべての文書がサイドバーに載ることを確かめる。
 
@@ -58,11 +58,11 @@ VitePress で、`docs/` をそのままページの元 (`srcDir`) にする。
 | 項目 | 内容 |
 |---|---|
 | サイトの設定値 | `docs-site/src/constants.ts` の `SITE_CONFIG` (title、description、lang、base) |
-| サイドバー | `docs/layout.json` の `patterns` に当たる文書を、`docs/` の直下の章 (仕様) ごとの木にする。並びは `patterns` の順で、同じ形に当たるものは名前順。表示名は、`labels` に名前があればそれを、無ければ文書の最初の見出しを使う。先頭に、ホームの `docs/README.md` を「はじめに」として置く |
+| サイドバー | `docs/layout.json` の `patterns` に当たる文書を、`docs/` の直下の章 (仕様) ごとの木にする。並びは `patterns` の順で、同じ形に当たるものは名前順。表示名は、`patterns` に固定の名前で書かれた段だけ、`labels` にその名前があればそれを使う (`<name>` に当たる文書は `labels` を引かない)。それ以外は、文書なら最初の見出し (見出しも無ければ、拡張子を除いたファイル名)、ディレクトリなら名前のままにする。先頭に、ホームの `docs/README.md` を「はじめに」として置く |
 | 載らない文書 | `patterns` に当たらない文書と、2 か所に載る文書があれば、ビルドを止める |
-| 出典の欄 | 各ページの先頭に、frontmatter の `sources` を、`docs-site/src/constants.ts` の `REPOSITORY_BLOB_URL` (`develop` のファイル) へのリンクとして並べる |
+| 出典の欄 | 各ページの先頭に、frontmatter の `sources` を、`docs-site/src/constants.ts` の `REPOSITORY_BLOB_URL` (`develop` のファイル) へのリンクとして、折り畳みの中に並べる。`sources` が空のページには、欄を出さない |
 | 本文 | HTML として解釈せず、`{{ }}` も文字として出す。文書は GitHub 上の Markdown として書かれているためである。mermaid の図を描く |
-| 検索 | ローカルの全文検索。日本語を文字の並びで引けるよう、語の切り方を `docs-site/src/tokenize.ts` で持つ |
+| 検索 | ローカルの全文検索。日本語を単語で引けるよう、語の切り方を `docs-site/src/tokenize.ts` で持つ |
 | URL | 拡張子を付けない。各ディレクトリの `README.md` は、そのディレクトリの URL で開く |
 
 `docs/` は `docs-site/` の外にあり、文書のページから `vue` を探しても `docs-site/` の依存に届かない。そのため、Vite の `resolve.alias` で `vue` を `docs-site/node_modules/vue` に向けている。
@@ -71,8 +71,8 @@ VitePress で、`docs/` をそのままページの元 (`srcDir`) にする。
 
 | 場面 | 結果 |
 |---|---|
-| 配置、リンク、出典、未実装の検査が落ちる | `docs-sources.yml` の `check` が失敗し、PR のコメントに理由が出る |
-| サイトのテスト、型、ビルドが落ちる | `check.yml` の `docs-site` ジョブが失敗する |
+| 配置、リンク、frontmatter、出典、未実装の検査が落ちる | `docs-sources.yml` の `check` が失敗し、PR のコメントに理由が出る |
+| サイトの `npm ci`、lint、整形、テスト (カバレッジのしきい値を含む)、型、ビルドのどれかが落ちる | `check.yml` の `docs-site` ジョブが失敗する |
 | 公開のビルドまたは公開の失敗 | その run が失敗し、サイトは前回の公開のまま残る |
 
 ## 理由
