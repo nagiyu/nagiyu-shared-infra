@@ -58,10 +58,10 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 
 `infra/bin/shared.ts` が、次の順に作る。`{Env}` は CDK の context `env` (既定は `dev`) で、`Dev` または `Prod`。リージョンは `us-east-1` (環境変数で変えられる)。
 
-デプロイ先のアカウントは、`CDK_DEFAULT_ACCOUNT` が prod のアカウントと dev のアカウントのどちらかで決まる。認証情報がなく `CDK_DEFAULT_ACCOUNT` が無い合成では、context の `accountScope` (`prod` か `dev`。既定は `prod`) を使う。こうして決まる prod と dev の別を、アカウントのスコープと呼ぶ。dev アカウントには dev の資材だけを置く。次の場合はエラーになる。
+デプロイ先のアカウントは、`CDK_DEFAULT_ACCOUNT` が prod のアカウントと dev のアカウントのどちらかで決まる。`CDK_DEFAULT_ACCOUNT` が無い合成 (認証情報が無いとき) では、context の `accountScope` (`prod` か `dev`。既定は `prod`) を使う。こうして決まる prod と dev の別を、アカウントのスコープと呼ぶ。dev アカウントには dev の資材だけを置く。スコープの判定では、次の場合にエラーになる。
 
 - `CDK_DEFAULT_ACCOUNT` が、prod のアカウントでも dev のアカウントでもない
-- `CDK_DEFAULT_ACCOUNT` から決まるスコープと、context の `accountScope` が食い違う (`accountScope` を渡していなければ、この確かめはしない)
+- `CDK_DEFAULT_ACCOUNT` から決まるスコープと、context の `accountScope` が食い違う (`prod`・`dev` 以外の値も食い違いになる。`accountScope` を渡していなければ、この確かめはしない)
 - `CDK_DEFAULT_ACCOUNT` が無く、渡した `accountScope` が `prod` でも `dev` でもない
 - dev のスコープで `env=prod` を渡す (`CDK_DEFAULT_ACCOUNT` が dev のアカウントのときも、`accountScope=dev` で合成するときも)
 
