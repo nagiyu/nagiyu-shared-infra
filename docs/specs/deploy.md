@@ -9,7 +9,7 @@ sources:
   - infra/lib/github-actions-stack.ts
   - infra/lib/dev-lock-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: 61799b66393a31ec938b807fb1ab75d0ab1192e35e15120c8f79c764c0862f9e
+sources_hash: d0a5cb1eb761d546e4d2c27f55d688a1b006d0d49f47a024aee7fa3c7b1c6ed7
 ---
 
 # shared のデプロイ先
@@ -58,12 +58,12 @@ prod のレコードは、サービスの CloudFront を作り直してドメイ
 
 `infra/bin/shared.ts` が、次の順に作る。`{Env}` は CDK の context `env` (既定は `dev`) で、`Dev` または `Prod`。リージョンは `us-east-1` (環境変数で変えられる)。
 
-デプロイ先のアカウントは、`CDK_DEFAULT_ACCOUNT` が prod のアカウントと dev のアカウントのどちらかで決まる。`CDK_DEFAULT_ACCOUNT` が無い合成 (認証情報が無いとき) では、context の `accountScope` (`prod` か `dev`。既定は `prod`) を使う。こうして決まる prod と dev の別を、アカウントのスコープと呼ぶ。dev アカウントには dev の資材だけを置く。スコープが決まらないときと、スコープに合わない `env` を渡したときは、エラーになる。エラーになるのは、次の場合である。
+デプロイ先のアカウントは、`CDK_DEFAULT_ACCOUNT` が prod のアカウントと dev のアカウントのどちらかで決まる。`CDK_DEFAULT_ACCOUNT` が無い合成 (認証情報が無いとき) では、context の `accountScope` (`prod` か `dev`。既定は `prod`) を使う。こうして決まる prod と dev の別を、アカウントのスコープと呼ぶ。dev アカウントには dev の資材だけを置く。アカウントのスコープについては、次の 4 つの場合にエラーになる。
 
 - `CDK_DEFAULT_ACCOUNT` が、prod のアカウントでも dev のアカウントでもない
 - `CDK_DEFAULT_ACCOUNT` から決まるスコープと、context の `accountScope` が食い違う (`prod`・`dev` 以外の値も食い違いになる。`accountScope` を渡していなければ、この確かめはしない)
 - `CDK_DEFAULT_ACCOUNT` が無く、渡した `accountScope` が `prod` でも `dev` でもない
-- dev のスコープで `env=prod` を渡す (`CDK_DEFAULT_ACCOUNT` が dev のアカウントのときも、`accountScope=dev` で合成するときも)
+- dev のスコープで `env=prod` を渡す (`CDK_DEFAULT_ACCOUNT` が dev のアカウントのときも、`accountScope=dev` で合成するときも)。prod のスコープでは、どちらの `env` も渡せる
 
 | 順 | スタック | 範囲 | 役割 | 含むリソース |
 |---|---|---|---|---|
